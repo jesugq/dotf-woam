@@ -1,0 +1,26 @@
+session_name: jesugq
+start_directory: ~/Development/areas/
+# start_directory: ~/Sync/areas/
+windows:
+  - window_name: area-jl
+    panes:
+      - jolt
+  - window_name: area-nv
+    panes:
+      - nvim
+  - window_name: area-fm
+    panes:
+      - somafm
+  - window_name: date-nv
+    panes:
+      - cd dates && nvim
+  - window_name: date-tx
+    panes:
+      - cd dates && tuxedo
+  - window_name: task-nv
+    panes:
+      - cd tasks && nvim
+  - window_name: task-tx
+    panes:
+      - cd tasks && tuxedo
+

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+
+alias jolt='XDG_CONFIG_HOME="$HOME/.config" jolt'
+
+function yz() {
+  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+  XDG_CONFIG_HOME="$HOME/.config" command yazi "$@" --cwd-file="$tmp"
+  IFS= read -r -d '' cwd < "$tmp"
+  [ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd"
+  command rm -f -- "$tmp"
+}
+
+function tz() {
+  if [ -z "$TMUX" ]; then
+    echo "Error: Not currently inside a tmux session."
+    return 1
+  fi
+  tmux new-window -c "$PWD"
+}
+
