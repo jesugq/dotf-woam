@@ -86,22 +86,36 @@ _jqdf_awk() {
   ' "$@"
 }
 
+_jqdf_refresh_git_index() {
+  local repo="$1"
+  local rel="$2"
+
+  [ -d "$repo/.git" ] || return 0
+  if git -C "$repo" diff --quiet -- "$rel" 2>/dev/null; then
+    git -C "$repo" add -- "$rel" 2>/dev/null
+  fi
+}
+
 _jqdf_ensure_git_filter() {
   local repo="$1"
   local git_config="$repo/.git/config"
   local clean_cmd='bash ~/.config/dotf-woam/.jqdf --clean'
   local smudge_cmd='bash ~/.config/dotf-woam/.jqdf --smudge'
+  local changed=0
 
-  [ -f "$git_config" ] || return 0
+  [ -f "$git_config" ] || return 1
 
   local cfg_text
   cfg_text="$(<"$git_config")"
   if [[ "$cfg_text" != *"clean = $clean_cmd"* ]]; then
     git -C "$repo" config --local filter.jqdf.clean "$clean_cmd" 2>/dev/null
+    changed=1
   fi
   if [[ "$cfg_text" != *"smudge = $smudge_cmd"* ]]; then
     git -C "$repo" config --local filter.jqdf.smudge "$smudge_cmd" 2>/dev/null
+    changed=1
   fi
+  [ "$changed" -eq 1 ]
 }
 
 _jqdf_apply() {
@@ -123,7 +137,10 @@ _jqdf_apply() {
     [ -f "$f" ] && abs_files+=("$f")
   done
 
-  _jqdf_ensure_git_filter "$repo"
+  local filter_updated=0
+  if _jqdf_ensure_git_filter "$repo"; then
+    filter_updated=1
+  fi
   [ "${#abs_files[@]}" -eq 0 ] && return 0
 
   local lock_dir="${TMPDIR:-/tmp}/jqdf.lock"
@@ -146,10 +163,15 @@ _jqdf_apply() {
       tmp="$(mktemp "${f}.jqdf.XXXXXX")" || continue
       if cp -p "$f" "$tmp" && _jqdf_awk "$target_os" "filter" < "$f" > "$tmp"; then
         mv "$tmp" "$f"
+        _jqdf_refresh_git_index "$repo" "${f#"$repo/"}"
       else
         rm -f "$tmp"
       fi
     done <<< "$dirty_list"
+  elif [ "$filter_updated" -eq 1 ]; then
+    for rel in "${rel_files[@]}"; do
+      _jqdf_refresh_git_index "$repo" "$rel"
+    done
   fi
 
   rm -rf "$lock_dir" 2>/dev/null

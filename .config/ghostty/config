@@ -3,6 +3,7 @@ theme = Ryuuko
 
 # font
 font-family = "Maple Mono NF"
+
 # macos<>linux macos
 font-size = 24.0
 # macos<>linux linux
@@ -13,6 +14,7 @@ font-size = 24.0
 window-padding-balance = true
 window-padding-x = 0
 window-padding-y = 0
+
 # macos<>linux macos
 adjust-cell-height = +5%
 # macos<>linux linux
