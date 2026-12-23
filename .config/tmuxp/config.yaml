@@ -9,7 +9,10 @@ windows:
       - cd dotf-woam && nvim
   - window_name: dotf-ai
     panes:
-      - cd vimf-woam && ai
+      - cd dotf-woam && ai
+  - window_name: area-yz
+    panes:
+      - cd ${AREAS_APP} && yz
   - window_name: vimf-lg
     panes:
       - cd vimf-woam && lazygit
@@ -19,4 +22,7 @@ windows:
   - window_name: vimf-ai
     panes:
       - cd vimf-woam && ai
+  - window_name: area-yz
+    panes:
+      - cd ${AREAS_APP} && yz
 
