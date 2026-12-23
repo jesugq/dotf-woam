@@ -125,17 +125,28 @@ _jqdf_apply() {
   target_os="$(_jqdf_target_os)"
 
   local -a rel_files abs_files
-  rel_files=(
-    ".config/fievel/fievel.config"
-    ".config/ghostty/config"
-  )
+  rel_files=()
   abs_files=()
 
-  local rel f
-  for rel in "${rel_files[@]}"; do
-    f="$repo/$rel"
-    [ -f "$f" ] && abs_files+=("$f")
-  done
+  local gitattributes="$repo/.gitattributes"
+  local pat attrs f rel
+  if [ -f "$gitattributes" ]; then
+    while IFS=$' \t' read -r pat attrs || [ -n "$pat" ]; do
+      case "$pat" in
+        ""|\#*) continue ;;
+      esac
+      attrs="${attrs//$'\t'/ }"
+      case " $attrs " in
+        *" filter=jqdf "*)
+          f="$repo/$pat"
+          if [ -f "$f" ]; then
+            rel_files+=("$pat")
+            abs_files+=("$f")
+          fi
+          ;;
+      esac
+    done < "$gitattributes"
+  fi
 
   local filter_updated=0
   if _jqdf_ensure_git_filter "$repo"; then
