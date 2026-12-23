@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+case "${OSTYPE:-$(uname -s)}" in
+  [Dd]arwin*) export AREAS_APP="$HOME/Development/areas/" ;;
+  *) export AREAS_APP="$HOME/Sync/areas/" ;;
+esac
+
 alias jolt='XDG_CONFIG_HOME="$HOME/.config" jolt'
 
 function yz() {

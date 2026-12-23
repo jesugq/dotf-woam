@@ -27,10 +27,11 @@ config.font_rules = {
   { intensity = 'Bold', italic = false, font = wezterm.font({ family = 'Maple Mono NF', weight = 'Bold' }) },
   { intensity = 'Bold', italic = true, font = wezterm.font({ family = 'Maple Mono NF', weight = 'Bold', style = 'Italic' }) },
 }
-config.font_size = 24.0
--- config.font_size = 18.0
-config.line_height = 1.05
--- config.line_height = 1.0
+
+local is_macos = wezterm.target_triple:find('darwin') ~= nil
+local is_linux = wezterm.target_triple:find('linux') ~= nil
+config.font_size = is_macos and 24.0 or 18.0
+config.line_height = is_macos and 1.05 or 1.0
 
 -- window
 config.window_content_alignment = { horizontal = 'Center', vertical = 'Center', }
@@ -55,19 +56,23 @@ add_keybindings(keys, super_window_keys)
 
 
 -- linux support
-add_keybindings(keys, {
-  { key = 'Enter', mods = 'CTRL', action = wezterm.action.SendString '\x1b[13;5u' },
-  { key = 'Enter', mods = 'ALT', action = wezterm.action.SendString '\x1b[13;3u' },
-})
+if is_linux then
+  add_keybindings(keys, {
+    { key = 'Enter', mods = 'CTRL', action = wezterm.action.SendString '\x1b[13;5u' },
+    { key = 'Enter', mods = 'ALT', action = wezterm.action.SendString '\x1b[13;3u' },
+  })
+end
 
 -- macos support
-add_keybindings(keys, {
-  { key = 'h', mods = 'SUPER', action = wezterm.action.SendString '\x1b[104;9u' },
-  { key = 'j', mods = 'SUPER', action = wezterm.action.SendString '\x1b[106;9u' },
-  { key = 'k', mods = 'SUPER', action = wezterm.action.SendString '\x1b[107;9u' },
-  { key = 'l', mods = 'SUPER', action = wezterm.action.SendString '\x1b[108;9u' },
-  { key = 'Enter', mods = 'SUPER', action = wezterm.action.SendString '\x1b[13;9u' },
-})
+if is_macos then
+  add_keybindings(keys, {
+    { key = 'h', mods = 'SUPER', action = wezterm.action.SendString '\x1b[104;9u' },
+    { key = 'j', mods = 'SUPER', action = wezterm.action.SendString '\x1b[106;9u' },
+    { key = 'k', mods = 'SUPER', action = wezterm.action.SendString '\x1b[107;9u' },
+    { key = 'l', mods = 'SUPER', action = wezterm.action.SendString '\x1b[108;9u' },
+    { key = 'Enter', mods = 'SUPER', action = wezterm.action.SendString '\x1b[13;9u' },
+  })
+end
 
 -- globe support
 add_keybindings(keys, {

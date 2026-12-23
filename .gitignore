@@ -29,7 +29,8 @@ fuzz/*-fuzzer
 bench/logs/
 regress/logs/
 tags
-tmux
+# tmux
+plugins
 tmux.1.*
 
 # ==========================================

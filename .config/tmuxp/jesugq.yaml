@@ -1,6 +1,5 @@
 session_name: jesugq
-start_directory: ~/Development/areas/
-# start_directory: ~/Sync/areas/
+start_directory: ${AREAS_APP}
 windows:
   - window_name: area-jl
     panes:
