@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+
+_jqdf_target_os() {
+  case "${OSTYPE:-$(uname -s)}" in
+    [Dd]arwin*) printf '%s\n' "macos" ;;
+    *) printf '%s\n' "linux" ;;
+  esac
+}
+
+_jqdf_awk() {
+  local target="$1"
+  local mode="$2"
+  shift 2
+
+  awk -v target="$target" -v mode="$mode" '
+    function parse_marker(line,    s, tok, tag) {
+      s = line
+      sub(/^[ \t]*/, "", s)
+      sub(/[ \t\r]*$/, "", s)
+      if (s !~ /^[^ \t]+[ \t]+macos<>linux[ \t]+(macos|linux|end)$/) {
+        return 0
+      }
+      tok = s
+      sub(/[ \t]+.*$/, "", tok)
+      tag = s
+      sub(/^.*[ \t]+/, "", tag)
+      m_tok = tok
+      m_tag = tag
+      return 1
+    }
+
+    FNR == 1 {
+      branch = ""
+      prefix = ""
+    }
+
+    mode == "check" && dirty[FILENAME] {
+      next
+    }
+
+    {
+      out = $0
+      if (parse_marker($0)) {
+        if (m_tag == "macos" || m_tag == "linux") {
+          if (branch == "") {
+            prefix = m_tok
+            branch = m_tag
+          } else if (m_tok == prefix) {
+            branch = m_tag
+          }
+        } else if (m_tag == "end" && branch != "" && m_tok == prefix) {
+          branch = ""
+          prefix = ""
+        }
+      } else if (branch != "" && $0 !~ /^[ \t\r]*$/) {
+        match($0, /^[ \t]*/)
+        lws = substr($0, 1, RLENGTH)
+        rest = substr($0, RLENGTH + 1)
+        plen = length(prefix)
+        is_commented = (substr(rest, 1, plen) == prefix)
+
+        if (branch == target) {
+          if (is_commented) {
+            uncommented = substr(rest, plen + 1)
+            if (substr(uncommented, 1, 1) == " ") {
+              uncommented = substr(uncommented, 2)
+            }
+            out = lws uncommented
+          }
+        } else {
+          if (!is_commented) {
+            out = lws prefix " " rest
+          }
+        }
+      }
+
+      if (mode == "check") {
+        if (out != $0) {
+          dirty[FILENAME] = 1
+          print FILENAME
+        }
+      } else {
+        print out
+      }
+    }
+  ' "$@"
+}
+
+_jqdf_ensure_git_filter() {
+  local repo="$1"
+  local git_config="$repo/.git/config"
+  local clean_cmd='bash ~/.config/dotf-woam/.jqdf --clean'
+  local smudge_cmd='bash ~/.config/dotf-woam/.jqdf --smudge'
+
+  [ -f "$git_config" ] || return 0
+
+  local cfg_text
+  cfg_text="$(<"$git_config")"
+  if [[ "$cfg_text" != *"clean = $clean_cmd"* ]]; then
+    git -C "$repo" config --local filter.jqdf.clean "$clean_cmd" 2>/dev/null
+  fi
+  if [[ "$cfg_text" != *"smudge = $smudge_cmd"* ]]; then
+    git -C "$repo" config --local filter.jqdf.smudge "$smudge_cmd" 2>/dev/null
+  fi
+}
+
+_jqdf_apply() {
+  [ -n "${ZSH_VERSION:-}" ] && setopt LOCAL_OPTIONS
+  local repo="$HOME/.config/dotf-woam"
+  local target_os
+  target_os="$(_jqdf_target_os)"
+
+  local -a rel_files abs_files
+  rel_files=(
+    ".config/fievel/fievel.config"
+    ".config/ghostty/config"
+  )
+  abs_files=()
+
+  local rel f
+  for rel in "${rel_files[@]}"; do
+    f="$repo/$rel"
+    [ -f "$f" ] && abs_files+=("$f")
+  done
+
+  _jqdf_ensure_git_filter "$repo"
+  [ "${#abs_files[@]}" -eq 0 ] && return 0
+
+  local lock_dir="${TMPDIR:-/tmp}/jqdf.lock"
+  if ! mkdir "$lock_dir" 2>/dev/null; then
+    local lock_pid=""
+    [ -f "$lock_dir/pid" ] && lock_pid="$(<"$lock_dir/pid")"
+    if [ -n "$lock_pid" ] && kill -0 "$lock_pid" 2>/dev/null; then
+      return 0
+    fi
+    rm -rf "$lock_dir" 2>/dev/null
+    mkdir "$lock_dir" 2>/dev/null || return 0
+  fi
+  printf '%s\n' "$$" > "$lock_dir/pid" 2>/dev/null
+
+  local dirty_list tmp
+  dirty_list="$(_jqdf_awk "$target_os" "check" "${abs_files[@]}")"
+  if [ -n "$dirty_list" ]; then
+    while IFS= read -r f; do
+      [ -z "$f" ] && continue
+      tmp="$(mktemp "${f}.jqdf.XXXXXX")" || continue
+      if cp -p "$f" "$tmp" && _jqdf_awk "$target_os" "filter" < "$f" > "$tmp"; then
+        mv "$tmp" "$f"
+      else
+        rm -f "$tmp"
+      fi
+    done <<< "$dirty_list"
+  fi
+
+  rm -rf "$lock_dir" 2>/dev/null
+}
+
+jqdf() {
+  _jqdf_apply
+}
+
+_jqdf_is_sourced() {
+  if [ -n "${ZSH_VERSION:-}" ]; then
+    [[ "${ZSH_EVAL_CONTEXT:-}" == *:file* ]]
+    return $?
+  fi
+  if [ -n "${BASH_VERSION:-}" ]; then
+    [ "${BASH_SOURCE[0]}" != "$0" ]
+    return $?
+  fi
+  return 1
+}
+
+if _jqdf_is_sourced; then
+  _jqdf_apply
+else
+  case "${1:-}" in
+    --clean)
+      _jqdf_awk "macos" "filter"
+      ;;
+    --smudge)
+      _jqdf_awk "$(_jqdf_target_os)" "filter"
+      ;;
+    *)
+      _jqdf_apply
+      ;;
+  esac
+fi

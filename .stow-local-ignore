@@ -12,6 +12,7 @@ _darcs
 \.hg
 
 \.git
+\.gitattributes
 \.gitignore
 \.gitmodules
 

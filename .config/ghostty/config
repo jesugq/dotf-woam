@@ -3,15 +3,21 @@ theme = Ryuuko
 
 # font
 font-family = "Maple Mono NF"
+# macos<>linux macos
 font-size = 24.0
+# macos<>linux linux
 # font-size = 18.0
+# macos<>linux end
 
 # window
 window-padding-balance = true
 window-padding-x = 0
 window-padding-y = 0
+# macos<>linux macos
 adjust-cell-height = +5%
+# macos<>linux linux
 # adjust-cell-height = +0%
+# macos<>linux end
 
 # chrome support
 keybind = super+digit_1=csi:49;9u
@@ -26,16 +32,16 @@ keybind = super+digit_9=csi:57;9u
 keybind = ctrl+shift+page_up=csi:5;6~
 keybind = ctrl+shift+page_down=csi:6;6~
 
-# linux support
-keybind = alt+enter=csi:13;3u
-keybind = ctrl+enter=csi:13;5u
-
-# macos support
+# macos<>linux macos
 keybind = super+h=csi:104;9u
 keybind = super+j=csi:106;9u
 keybind = super+k=csi:107;9u
 keybind = super+l=csi:108;9u
 keybind = super+enter=csi:13;9u
+# macos<>linux linux
+# keybind = alt+enter=csi:13;3u
+# keybind = ctrl+enter=csi:13;5u
+# macos<>linux end
 
 # globe support
 keybind = ctrl+shift+c=copy_to_clipboard
