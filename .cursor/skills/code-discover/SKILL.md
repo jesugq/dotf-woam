@@ -19,7 +19,7 @@ need: -
 prev: none
 curr: code-discover
 next: code-prioritize
-use: bugbot-usage
+use: use-bugbot
 sect: heading
 ```
 

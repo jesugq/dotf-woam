@@ -19,7 +19,7 @@ need: 04-REFINE.md
 prev: plan-refine
 curr: plan-execute
 next: none
-use: bugbot-usage
+use: use-bugbot
 sect: heading
 ```
 
@@ -32,7 +32,7 @@ Do not write partial final output in multiple passes unless the user asked for a
 The file structure is:
 - `# AA` readiness checks
 - document sections from the resolved plan
-- `# Bugbot` when this turn's `use` matched `bugbot-usage`
+- `# Bugbot` when this turn's `use` matched `use-bugbot`
 - `# AZ` final readiness verdict
 
 `# AA` must verify:
@@ -88,4 +88,4 @@ Global writing guardrails:
 - Prefer omission over filler
 - Mark unknowns as `Unknown: ...`
 
-When `use` matched `bugbot-usage`, follow that skill and write `# Bugbot` before `# AZ`. Other subagents this mode starts must not use a `model` slug that contains `fast`, `max`, or `xhigh`. Omit `model`, or pass `inherit`, when the parent slug contains none of those tokens.
+When `use` matched `use-bugbot`, follow that skill and write `# Bugbot` before `# AZ`. Other subagents this mode starts must not use a `model` slug that contains `fast`, `max`, or `xhigh`. Omit `model`, or pass `inherit`, when the parent slug contains none of those tokens.

@@ -19,7 +19,7 @@ need: -
 prev: none
 curr: plan-discover
 next: plan-prioritize
-use: bugbot-usage
+use: use-bugbot
 sect: heading
 ```
 

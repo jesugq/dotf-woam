@@ -19,7 +19,7 @@ need: 01-DISCOVER.md
 prev: plan-discover
 curr: plan-prioritize
 next: plan-define
-use: bugbot-usage
+use: use-bugbot
 sect: heading
 ```
 

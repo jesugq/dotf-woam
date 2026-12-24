@@ -19,7 +19,7 @@ need: 03-DEFINE.md
 prev: code-define
 curr: code-refine
 next: code-execute
-use: bugbot-usage
+use: use-bugbot
 sect: heading
 ```
 

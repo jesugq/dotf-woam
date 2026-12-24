@@ -19,7 +19,7 @@ need: 04-REFINE.md
 prev: code-refine
 curr: code-execute
 next: none
-use: bugbot-usage
+use: use-bugbot
 sect: heading
 ```
 
@@ -35,7 +35,7 @@ These headings appear in this order:
 
 - `# AA` confirms Linear authentication and a Linear URL. In the `linear` MCP namespace, `needsAuth` means not authenticated. Record the URL when one was provided. If Linear is not authenticated or no URL was provided, refuse and stop this file after that heading.
 - `# AB` reads that issue and records which of its title, description, and comments the change may have missed.
-- `# AC` runs Bugbot on the first work pass only: when `$DIR/05-EXECUTE.md` is absent, or when that file has no `# AC` heading. Read `bugbot-usage` after `begin` and follow it. Record every finding and how to fix it. Do not apply the fixes in that heading. Later `next` or `count` passes skip Bugbot. Write `Bugbot did not run` unless this turn ran Bugbot. A later Bugbot run requires `use`.
+- `# AC` runs Bugbot on the first work pass only: when `$DIR/05-EXECUTE.md` is absent, or when that file has no `# AC` heading. Read `use-bugbot` after `begin` and follow it. Record every finding and how to fix it. Do not apply the fixes in that heading. Later `next` or `count` passes skip Bugbot. Write `Bugbot did not run` unless this turn ran Bugbot. A later Bugbot run requires `use`.
 - `# AD` checks the current branch for a commit whose message is `[ENG-1234] Issue Title ([#{ISSUE_ID}] #{ISSUE_TITLE})` using the Linear Issue Id from the URL (`[IDT-9999]` when the id is `IDT-9999`). That commit may sit anywhere on the branch: it need not be the first or the last. Later commits or a staging merge do not fail the check. The branch name need not match Linear's Issue Branch Name. Record a miss only if no commit on the branch uses that `[ISSUE_ID]` form.
 - `# AE` checks that `# AA` (Linear is authenticated and present), `# AB` (the change matches the scope of the issue, after the user's observations), `# AC` (Bugbot found no findings), and `# AD` (a `[ISSUE_ID]` commit exists on the branch) are fulfilled. If all are, write `Pull Request ready`. If any is not, write `Pull Request not ready` and the missing section ids.
 - `# AF` lists each test file this pass added or changed. Under each file, write a short description of what that file tests. Do not run those tests. Do not list the tests after the ack.

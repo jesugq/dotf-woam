@@ -19,7 +19,7 @@ need: 01-DISCOVER.md
 prev: code-discover
 curr: code-prioritize
 next: code-define
-use: bugbot-usage
+use: use-bugbot
 sect: heading
 ```
 

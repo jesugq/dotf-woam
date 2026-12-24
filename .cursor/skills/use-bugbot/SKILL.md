@@ -1,12 +1,12 @@
 ---
-name: bugbot-usage
+name: use-bugbot
 description: Run Bugbot from snap, plan, or code modes when verb use matches this name. Applies the fast and expensive model ban. Read only after that match.
 disable-model-invocation: true
 ---
 
-# Bugbot usage
+# Use bugbot
 
-This skill has no folder, no timer, and no ack. markdown-mode already set those. Read this file when the caller's `use` list matched `bugbot-usage`, or when the caller is `code-execute` on the first work pass (`$DIR/05-EXECUTE.md` is absent, or that file has no `# AC` heading). Do not Read `review-bugbot`. Do not Read this file for `new` or `load`. Do not Read this file on a later `code-execute` `next` or `count`.
+This skill has no folder, no timer, and no ack. markdown-mode already set those. Read this file when the caller's `use` list matched `use-bugbot`, or when the caller is `code-execute` on the first work pass (`$DIR/05-EXECUTE.md` is absent, or that file has no `# AC` heading). Do not Read `review-bugbot`. Do not Read this file for `new` or `load`. Do not Read this file on a later `code-execute` `next` or `count`.
 
 ## Model ban
 

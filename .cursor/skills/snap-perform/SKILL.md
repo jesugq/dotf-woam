@@ -19,7 +19,7 @@ need: -
 prev: none
 curr: snap-perform
 next: none
-use: bugbot-usage
+use: use-bugbot
 sect: heading
 ```
 

@@ -19,7 +19,7 @@ need: 02-PRIORITIZE.md
 prev: plan-prioritize
 curr: plan-define
 next: plan-refine
-use: bugbot-usage
+use: use-bugbot
 sect: heading
 ```
 

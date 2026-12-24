@@ -19,7 +19,7 @@ need: 03-DEFINE.md
 prev: plan-define
 curr: plan-refine
 next: plan-execute
-use: bugbot-usage
+use: use-bugbot
 sect: heading
 ```
 
