@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-import os, re, sys, time
+import re, sys, time
 from pathlib import Path
 
-cid = os.environ.get("CURSOR_CONVERSATION_ID") or ""
+from session import session_id
+
+cid = session_id()
 
 def timer_path():
     if not re.fullmatch(r"[A-Za-z0-9_-]+", cid or ""):

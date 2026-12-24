@@ -1,24 +1,24 @@
 ---
 name: markdown-mode
-description: "/markdown-mode new <name>, load <folder>, next <prompt>, or use <prompt>."
+description: "/markdown-mode or @markdown-mode: new <name>, load <folder>, next <prompt>, or use <prompt>."
 disable-model-invocation: true
 ---
 
 # Markdown mode
 
-`CURSOR_CONVERSATION_ID` and `AGENT_TRANSCRIPTS` are exported. This file is the `markdown-mode` skill. Call the Skill tool on this `markdown-mode` skill. That skill sets the folder, the ack, and the markdown file. A caller passes parameters and does not restate this file. Read this file once, after `begin`. Do not Read it before `begin`. Do not Read it again.
+Session context comes from the active runtime (`CURSOR_CONVERSATION_ID` and `AGENT_TRANSCRIPTS` on Cursor, `OPENCODE_SESSION_ID` on OpenCode). This file is the `markdown-mode` skill. Load this `markdown-mode` skill (use the `skill` tool if offered, or Read `~/.agents/skills/markdown-mode/SKILL.md`). That skill sets the folder, the ack, and the markdown file. A caller passes parameters and does not restate this file. Read this file once, after `begin`. Do not Read it before `begin`. Do not Read it again.
 Hard rule: Before any response in this mode, run the `markdown-mode` workflow. Then output only the ack or `refused`.
 After `begin`, this Read must still contain that hard-rule sentence. If it does not, print `refused`, run `cancel`, and stop. Before the speaking message, drop every line that is not the ack or `refused`. Do not explain the workflow in chat.
 
 The first thing you do is start the timer. Run that command alone, before any Read, search, or edit.
 
 ```
-python3 ~/.cursor/skills/markdown-mode/time.py begin
+python3 ~/.agents/skills/markdown-mode/time.py begin
 ```
 
 `begin` prints `timer`. It records the start for this conversation. A later `begin` keeps that start. An interrupt keeps that start. The last thing you do is stop the timer. Run `stop` with `time.py` after the mode shell returns. `stop` clears the open timer. The ack uses the mode shell lines. `stop` does not change the ack. When you print `refused` and you do not run the mode shell, run `cancel` with `time.py`. `cancel` prints `timer` and clears the open timer.
 
-`/markdown-mode new`, `/markdown-mode load`, `/markdown-mode next`, and `/markdown-mode use` run it with the direct parameters. `new` takes a name and creates a folder. `load` takes a folder name. A `load` value of `-` requires no markdown file. `next` and `use` take a prompt and stay on the known `$DIR`. A verb with no argument prints `refused` and stops.
+`/markdown-mode` or `@markdown-mode` with `new`, `load`, `next`, or `use` runs it with the direct parameters. `new` takes a name and creates a folder. `load` takes a folder name. A `load` value of `-` requires no markdown file. `next` and `use` take a prompt and stay on the known `$DIR`. A verb with no argument prints `refused` and stops.
 
 ## Parameters
 
@@ -26,10 +26,10 @@ Direct commands use these values. A caller replaces the ones it names.
 
 ```
 verb: new | load | next | use
-root: ~/.cursor/markdown-mode
+root: ~/.agents/markdown-mode
 file: -
-macos: ~/.cursor/markdown-mode
-linux: ~/.cursor/markdown-mode
+macos: ~/.agents/markdown-mode
+linux: ~/.agents/markdown-mode
 load: -
 need: -
 prev: none
@@ -51,11 +51,11 @@ sect: file
 
 `use` requires the prompt the same way `next` does. No prompt prints `refused` and does not run the shell. `use` takes no folder. A folder written beside `use` does not count. `use` is allowed only when an earlier message in this conversation already set `$DIR` with `new` or `load`. The first user message cannot be `use`. No known `$DIR`: pass `-` as `dir`. Pass `kind` as `next`. The prompt is the work. It is not a skill name. Do not require the first word after `use` to be a skill. Match that prompt to one name in the caller's `use` list, in list order. First match wins. A name outside that list never matches. `use: -` never matches. No match prints `refused`, runs `cancel` when the mode shell did not run, and stops. Do not Read a skill to decide the match. Read the matched skill after `begin` and before the work that depends on it. Do not Read any other name from the list. Do not Read `use-bugbot` for `new` or `load`. `code-execute` reads `use-bugbot` on the first work pass, when `$DIR/05-EXECUTE.md` is absent or has no `# AC` heading. Later `next` and `count` do not Read it. Other callers still match it only through `use`.
 
-`use-bugbot` matches a prompt that asks to run Bugbot, review for bugs, or review the change with Bugbot. Later names on the list get a match rule in this file when a caller adds them.
+`use-bugbot` matches a prompt that asks to run Bugbot, review for bugs, or review the change with Bugbot. `use-subagent` matches a prompt that asks to launch a subagent or apply subagent model rules. Later names on the list get a match rule in this file when a caller adds them.
 
 When the message is `new` or `load` plus its argument, follow Common and Only the command, then stop. Do not read Work. Do not write markdown for that message, including when the caller's skill describes a file. A `next` or `use` with a prompt follows Common and Work. The prompt is the message that asks for an answer. `use` still does the caller's work. Then it follows the matched skill.
 
-If the message contains more than one of `/markdown-mode`, `/code-discover`, `/code-prioritize`, `/code-define`, `/code-refine`, `/code-execute`, `/plan-discover`, `/plan-prioritize`, `/plan-define`, `/plan-refine`, `/plan-execute`, or `/snap-perform`, the last one is the caller for the whole message. Use that caller's parameters. Write that caller's file and print that ack. A caller may append lines after the ack only when its own skill says so.
+If the message contains more than one mode skill prefixed with `/` or `@` (`markdown-mode`, `code-discover`, `code-prioritize`, `code-define`, `code-refine`, `code-execute`, `plan-discover`, `plan-prioritize`, `plan-define`, `plan-refine`, `plan-execute`, or `snap-perform`), the last one is the caller for the whole message. Use that caller's parameters. Write that caller's file and print that ack. A caller may append lines after the ack only when its own skill says so.
 
 A folder this conversation already set stays `$DIR` until a later `new` or `load`. `next` and `use` keep that folder. They do not set `$DIR` on their own.
 
@@ -65,10 +65,10 @@ The prompt timestamp is local. The folder date is that local calendar date, befo
 
 The mode shell prints the clock for the current user message. Do not compute that clock.
 
-Run the mode shell before you stop the timer. Do not list the environment. Do not Read `~/.cursor/skills/markdown-mode/mode.py`. Do not Read `~/.cursor/skills/markdown-mode/time.py`. Do not Read the transcript jsonl. The mode shell checks the folder, reads the open timer, writes the clock and the span into `TIMESTAMPS`, and prints the rows. It leaves the timer running. The first line of `TIMESTAMPS` is the folder name, the same token `load` takes. The first run writes that name when the file is missing or the first line is not that name. Each later clock is prepended on the line under that name. Newest first.
+Run the mode shell before you stop the timer. Do not list the environment. Do not Read `~/.agents/skills/markdown-mode/mode.py`. Do not Read `~/.agents/skills/markdown-mode/time.py`. Do not Read `~/.agents/skills/markdown-mode/session.py`. Do not Read the session transcript or database. The mode shell checks the folder, reads the open timer, writes the clock and the span into `TIMESTAMPS`, and prints the rows. It leaves the timer running. The first line of `TIMESTAMPS` is the folder name, the same token `load` takes. The first run writes that name when the file is missing or the first line is not that name. Each later clock is prepended on the line under that name. Newest first.
 
 ```
-python3 ~/.cursor/skills/markdown-mode/mode.py <kind> <root> <date> <dir> <load> <need>
+python3 ~/.agents/skills/markdown-mode/mode.py <kind> <root> <date> <dir> <load> <need>
 ```
 
 Args, in order: `kind`, `root`, `date`, `dir`, `load`, `need`. `kind` is `new`, `load`, `next`, or `count`. `date` is the folder date for `new`, otherwise `-`. `dir` is the name for `new`, the folder name for `load`, `next`, `use`, and `count`, and `-` when `next` or `use` has no known `$DIR`. Pass `root` as the caller wrote it. Verb `use` passes `kind` as `next`. `count` is the kind when this conversation already has `$DIR` and the message is work with no `new`, `load`, `next`, or `use`.
@@ -80,7 +80,7 @@ The first stdout line decides the reply.
 
 `new` creates `$DIR` as `<macos|linux>/<local YYYY-MM-DD>_<name>` and refuses when that folder exists. It does not use the conversation id. `load` uses the folder name from the message. `load` creates no folder. `load` requires a file only when the parameter is not `-`. `next` and `use` use the known folder name and require `need` when `need` is not `-`. The mode shell does not delete markdown.
 
-Stop the timer after this shell. The speaking message comes after `stop`. It does not run the shell again, it does not run `stop` again, and it does not open the jsonl. `[user]` is line 4. `[time]` is line 3. `[name]` is line 2. The clock is the current prompt. The span is the timer. Line 4 counts user messages in this conversation and clock lines in `TIMESTAMPS`. The folder name line is not a clock. Print line 4, then line 3. Do not compute a second clock, a second span, or a second count. Do not write `TIMESTAMPS` again.
+Stop the timer after this shell. The speaking message comes after `stop`. It does not run the shell again, it does not run `stop` again, and it does not open the session transcript or database. `[user]` is line 4. `[time]` is line 3. `[name]` is line 2. The clock is the current prompt. The span is the timer. Line 4 counts user messages in this conversation and clock lines in `TIMESTAMPS`. The folder name line is not a clock. Print line 4, then line 3. Do not compute a second clock, a second span, or a second count. Do not write `TIMESTAMPS` again.
 
 The user-facing message is only the ack. Print `[user]`, `[time]`, `[edit]`, `[make]`, `[sdlc]`, then `[name]` as plain lines. Do not wrap the ack in a fence. A fence makes the client add line numbers. `[name]` is the folder name from line 2. `[sdlc]` is `prev -> curr -> next`. Omit `[edit]` when this turn updates nothing. Omit `[make]` when this turn creates nothing. `[edit]` is the noun, then the numbers. `[make]` is the noun, then the numbers. `sect: file` uses `Files`. `sect: heading` uses `Headings`. The noun stays plural for one number. A heading that only shifted number is not listed.
 
@@ -107,7 +107,7 @@ Do not end before that file when the message asked for work and the file was not
 
 Each message that asks for an answer writes that file. Once `$DIR` is set, read the markdown files there once and continue from them. Do not read another conversation's transcript. Read each file in `$DIR` at most once per user message. Do not Read a skill file to resume a mode.
 
-A tool result already in the conversation is the file contents. Do not Read that path again. Re-read only when this conversation has edited that file since the last read and a later step needs the new contents, or the user says the file changed outside this conversation. After a successful Write, do not Read the file to confirm it. Do not Read the transcript jsonl. To find a symbol, Grep first and Read only that line range. Do not read a large file to locate a few lines.
+A tool result already in the conversation is the file contents. Do not Read that path again. Re-read only when this conversation has edited that file since the last read and a later step needs the new contents, or the user says the file changed outside this conversation. After a successful Write, do not Read the file to confirm it. Do not Read the session transcript or database. To find a symbol, Grep first and Read only that line range. Do not read a large file to locate a few lines.
 
 A file in the agent cwd is `lua/libfuns/context.lua:26` (relative, colon, line on the right). A file outside that cwd is its absolute path, colon, line on the right. Never `../`. A range is `file.rb:36-53`. Never put the line before the path (`26:file`, `36:53:file`, `254:258:app/policies/practice_policy.rb`). Keep each path in backticks so neovim `` yi` `` selects them. The cite for a fenced quote is that same backtick path, not the fence language. Quote source inline if it is one line, in a fenced block if it is larger, never as bare lines. Open a fence with backticks only. The first line inside is source. Nothing follows those backticks: no language, no line numbers, no path. The lines always go to the right (`app/policies/practice_policy.rb:254-258`). Do not open a fence with `254:258:app/policies/practice_policy.rb`.
 

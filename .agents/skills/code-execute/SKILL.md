@@ -1,12 +1,12 @@
 ---
 name: code-execute
-description: "/code-execute load <folder>, next <prompt>, or use <prompt>."
+description: "/code-execute or @code-execute: load <folder>, next <prompt>, or use <prompt>."
 disable-model-invocation: true
 ---
 
 # Code execute mode
 
-Call the Skill tool on the `markdown-mode` skill. That skill sets the folder, the ack, and the markdown file.
+Load the `markdown-mode` skill (use the `skill` tool if offered, or Read `~/.agents/skills/markdown-mode/SKILL.md`). That skill sets the folder, the ack, and the markdown file.
 Hard rule: Before any response in this mode, run the `markdown-mode` workflow. Then output only the ack or `refused`.
 ```
 verb: load | next | use
@@ -19,7 +19,7 @@ need: 04-REFINE.md
 prev: code-refine
 curr: code-execute
 next: none
-use: use-bugbot
+use: use-bugbot | use-subagent
 sect: heading
 ```
 
@@ -40,4 +40,4 @@ These headings appear in this order:
 - `# AE` checks that `# AA` (Linear is authenticated and present), `# AB` (the change matches the scope of the issue, after the user's observations), `# AC` (Bugbot found no findings), and `# AD` (a `[ISSUE_ID]` commit exists on the branch) are fulfilled. If all are, write `Pull Request ready`. If any is not, write `Pull Request not ready` and the missing section ids.
 - `# AF` lists each test file this pass added or changed. Under each file, write a short description of what that file tests. Do not run those tests. Do not list the tests after the ack.
 
-Do not run test suites or test runners. Do not run rspec, QUnit, ember test, pnpm test, `sp rspec`, `sp exec test:browser`, dockerized test containers, or a retry loop around those. Do not start, stop, or probe containers in order to test. Bugbot for `# AC` runs on the first work pass. Later runs require `use`. Other subagents this mode starts must not use a `model` slug that contains `fast`, `max`, or `xhigh`. Omit `model`, or pass `inherit`, when the parent slug contains none of those tokens.
+Do not run test suites or test runners. Do not run rspec, QUnit, ember test, pnpm test, `sp rspec`, `sp exec test:browser`, dockerized test containers, or a retry loop around those. Do not start, stop, or probe containers in order to test. Bugbot for `# AC` runs on the first work pass. Later runs require `use`. For any other subagent this mode starts, follow `use-subagent`.

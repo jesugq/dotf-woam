@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-import json, os, re, subprocess, sys
-from datetime import datetime, timedelta, timezone
+import re, subprocess, sys
+from datetime import datetime, timezone
 from pathlib import Path
 
-cid = os.environ.get("CURSOR_CONVERSATION_ID") or ""
-trans = os.environ.get("AGENT_TRANSCRIPTS") or ""
+from session import session_counts, session_id
+
+cid = session_id()
 
 def timer_out(cmd):
     script = Path(__file__).resolve().with_name("time.py")
@@ -43,51 +44,6 @@ def resolve_root(root_s):
 root = resolve_root(root_s)
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 SLUG = re.compile(r"(\d{4}-\d{2}-\d{2})_([A-Za-z0-9][A-Za-z0-9_-]*)")
-
-def text_of(content):
-    if isinstance(content, str):
-        return content
-    if not isinstance(content, list):
-        return ""
-    parts = []
-    for block in content:
-        if isinstance(block, dict) and block.get("type") == "text":
-            parts.append(block.get("text") or "")
-    return "\n".join(parts)
-
-def message_ms(text):
-    m = re.search(
-        r"([A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M) \(UTC([+-]\d+)\)",
-        text,
-    )
-    if not m:
-        return None
-    try:
-        dt = datetime.strptime(m.group(1), "%b %d, %Y, %I:%M %p")
-        offset = int(m.group(2))
-    except ValueError:
-        return None
-    dt = dt.replace(tzinfo=timezone(timedelta(hours=offset)))
-    return int(dt.timestamp() * 1000)
-
-def counts():
-    stamps = []
-    p = Path(trans) / cid / f"{cid}.jsonl" if cid and trans else None
-    if p and p.is_file():
-        for line in p.read_text(errors="replace").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                obj = json.loads(line)
-            except Exception:
-                continue
-            if obj.get("role") != "user":
-                continue
-            msg = obj.get("message") if isinstance(obj.get("message"), dict) else {}
-            stamps.append(message_ms(text_of(msg.get("content"))))
-    current = stamps[-1] if stamps else None
-    return current, len(stamps)
 
 def clock(ms):
     dt = datetime.fromtimestamp(ms / 1000, timezone.utc)
@@ -156,7 +112,7 @@ def finish(d):
         refuse()
         return
     d.mkdir(parents=True, exist_ok=True)
-    current_ms, users = counts()
+    current_ms, users = session_counts(cid)
     shown = users if users else 1
     live = clock(current_ms) if current_ms is not None else "none"
     row = f"{live} | {peek_span()}"

@@ -10,12 +10,7 @@ This skill has no folder, no timer, and no ack. markdown-mode already set those.
 
 ## Model ban
 
-Fast and expensive. This covers Bugbot and every other subagent this run starts.
-
-- Fast: the slug contains `fast`. Do not pass `composer-2.5-fast`.
-- Expensive: the slug contains `max` or `xhigh`.
-
-Do not inherit a parent slug that contains `fast`, `max`, or `xhigh`. Strip `-fast`, then `-max`, then `-xhigh`, when the result is listed. `composer-2.5-fast` becomes `composer-2.5`. Do not launch when the stripped slug is not listed. Omit `model`, or pass `inherit`, when the parent slug contains none of those tokens.
+Follow `use-subagent` (`~/.agents/skills/use-subagent/SKILL.md`) before launching a subagent. Do not pass a banned slug on Cursor.
 
 ## Run
 

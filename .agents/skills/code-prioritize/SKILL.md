@@ -1,12 +1,12 @@
 ---
 name: code-prioritize
-description: "/code-prioritize load <folder>, next <prompt>, or use <prompt>. Next: /code-define next <prompt>."
+description: "/code-prioritize or @code-prioritize: load <folder>, next <prompt>, or use <prompt>. Next: /code-define or @code-define next <prompt>."
 disable-model-invocation: true
 ---
 
 # Code prioritize mode
 
-Call the Skill tool on the `markdown-mode` skill. That skill sets the folder, the ack, and the markdown file.
+Load the `markdown-mode` skill (use the `skill` tool if offered, or Read `~/.agents/skills/markdown-mode/SKILL.md`). That skill sets the folder, the ack, and the markdown file.
 Hard rule: Before any response in this mode, run the `markdown-mode` workflow. Then output only the ack or `refused`.
 ```
 verb: load | next | use

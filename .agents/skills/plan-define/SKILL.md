@@ -1,12 +1,12 @@
 ---
 name: plan-define
-description: "/plan-define load <folder>, next <prompt>, or use <prompt>. Next: /plan-refine next <prompt>."
+description: "/plan-define or @plan-define: load <folder>, next <prompt>, or use <prompt>. Next: /plan-refine or @plan-refine next <prompt>."
 disable-model-invocation: true
 ---
 
 # Plan define mode
 
-Call the Skill tool on the `markdown-mode` skill. That skill sets the folder, the ack, and the markdown file.
+Load the `markdown-mode` skill (use the `skill` tool if offered, or Read `~/.agents/skills/markdown-mode/SKILL.md`). That skill sets the folder, the ack, and the markdown file.
 Hard rule: Before any response in this mode, run the `markdown-mode` workflow. Then output only the ack or `refused`.
 ```
 verb: load | next | use

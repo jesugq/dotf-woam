@@ -1,12 +1,12 @@
 ---
 name: plan-execute
-description: "/plan-execute load <folder>, next <prompt>, or use <prompt>."
+description: "/plan-execute or @plan-execute: load <folder>, next <prompt>, or use <prompt>."
 disable-model-invocation: true
 ---
 
 # Plan execute mode
 
-Call the Skill tool on the `markdown-mode` skill. That skill sets the folder, the ack, and the markdown file.
+Load the `markdown-mode` skill (use the `skill` tool if offered, or Read `~/.agents/skills/markdown-mode/SKILL.md`). That skill sets the folder, the ack, and the markdown file.
 Hard rule: Before any response in this mode, run the `markdown-mode` workflow. Then output only the ack or `refused`.
 ```
 verb: load | next | use
@@ -19,7 +19,7 @@ need: 04-REFINE.md
 prev: plan-refine
 curr: plan-execute
 next: none
-use: use-bugbot
+use: use-bugbot | use-subagent
 sect: heading
 ```
 
@@ -88,4 +88,4 @@ Global writing guardrails:
 - Prefer omission over filler
 - Mark unknowns as `Unknown: ...`
 
-When `use` matched `use-bugbot`, follow that skill and write `# Bugbot` before `# AZ`. Other subagents this mode starts must not use a `model` slug that contains `fast`, `max`, or `xhigh`. Omit `model`, or pass `inherit`, when the parent slug contains none of those tokens.
+When `use` matched `use-bugbot`, follow that skill and write `# Bugbot` before `# AZ`. For any other subagent this mode starts, follow `use-subagent`.
