@@ -1,2 +1,3 @@
 .config/fievel/fievel.config filter=jqdf
 .config/ghostty/config filter=jqdf
+.config/ai/providers.csv filter=jqdf

@@ -1,2 +1,7 @@
-agent,Cursor,
-opencode,OpenCode,
+# macos<>linux macos
+agent,Cursor
+opencode,OpenCode
+# macos<>linux linux
+# opencode,OpenCode
+# agent,Cursor
+# macos<>linux end
