@@ -6,57 +6,47 @@ disable-model-invocation: true
 
 # Use bugbot
 
-This skill has no folder, no timer, and no ack. markdown-mode already set those. Read this file when the caller's `use` list matched `use-bugbot`, or when the caller is `code-execute` on the first work pass (`$DIR/05-EXECUTE.md` is absent, or that file has no `# AC` heading). Do not Read `review-bugbot`. Do not Read this file for `new` or `load`. Do not Read this file on a later `code-execute` `next` or `count`.
+This skill has no folder, no timer, and no ack. `markdown-mode` already set those. Read this file when the caller's `use` list matched `use-bugbot`, or when `code-execute` preflight reports `run_bugbot: true`. Do not Read `review-bugbot`. Do not Read this file for `new` or `load`. Do not Read this file on a later `code-execute` `next` or `count`.
 
-## Model ban
+## Preflight
 
-Follow `use-subagent` (`~/.agents/skills/use-subagent/SKILL.md`) before launching a subagent. Do not pass a banned slug on Cursor.
+Run the preflight script to resolve the repository path, check for a diff, check out any target branch without stashing, apply `use-subagent` model rules, and build the Bugbot prompt:
+
+```
+python3 ~/.agents/skills/markdown-mode/bugbot.py --cwd <workspace_or_repo> --diff <branch|uncommitted> [--base <branch>] [--target <branch>] --parent-model <parent_slug> --available <comma_separated_listed_slugs> [--instructions <text>]
+```
+
+Default `--diff` to `branch`. Pass `uncommitted` only when the user asked for uncommitted, local, dirty, or not-yet-committed changes.
+
+- If `ok` is `false`, record `blocker` in the caller file and stop. Do not stash unless the user confirmed.
+- If `has_diff` is `false`, record that there is no diff and stop.
+- If `model.action` is `refuse`, do not launch a subagent.
 
 ## Run
 
-Review the diff in this turn. Do not launch a subagent when either of these is true:
+Do not launch a subagent when either of these is true:
 
-- `bugbot` is not an available subagent type. It is available only when the Task or Subagent tool is offered and its `subagent_type` enum includes `bugbot`.
-- This run is already the Bugbot reviewer. That is true when the task description is `Bugbot`, or the prompt has the Bugbot review shape: a `Full Repository Path:` line with an absolute repository path, and a `Diff:` line whose value is `branch changes`, `uncommitted changes`, or `natural language`.
+- `bugbot` is not an available subagent type in the offered Task or Subagent tool enum.
+- This run is already the Bugbot reviewer (task description is `Bugbot`, or prompt already has `Full Repository Path:` and `Diff:` lines).
 
-When you review in place, compute the diff the same way the review subagent would. Use `branch changes` unless the user asked for uncommitted changes only. Do not call Task or Subagent.
+When reviewing in place, inspect the diff directly without calling Task or Subagent.
 
-Launch exactly one `bugbot` subagent only when `bugbot` is available and this run is not already the Bugbot reviewer:
+Otherwise launch exactly one `bugbot` subagent using the script's `prompt` and `model` decision (`passthrough` omits rewriting, `inherit` omits `model` or passes `inherit`, `model` passes `model.model`):
 
-- `run_in_background: false` unless the user asked to run in background
+- `run_in_background: false` unless the user asked for background
 - `description: "Bugbot"`
 - `subagent_type: "bugbot"`
-- Follow the model ban. Do not pass a banned slug.
 
-Do not compute the diff yourself before a launch. Set Full Repository Path to the absolute path of the git repository that contains the changes. That repository may be a subfolder of the current workspace. Do not change the workspace root to reach it.
+Do not compute the diff manually before launch. If a launched subagent fails before findings, retry once, then record the short error in the caller file.
 
-Do not pass `Base Branch` unless the current branch or PR must compare against a branch other than the repository default.
+## Apply and Record
 
-If the user asked to review a specific PR or branch, check that target out before launch. If Git refuses to switch, record the blocker in the caller file. Do not stash unless the user confirmed.
+Do not fix findings unless the caller says to apply them. `code-execute` does not apply them in `# AC`.
 
-Use this prompt shape:
+Write the result into the caller's file before `mode.py finish`. Do not print findings in chat.
 
-```text
-Full Repository Path: <absolute repository path>
-Diff: <one of: "branch changes", "uncommitted changes">
-Base Branch: <only include this line when reviewing branch changes against a known specific base branch>
-Custom Instructions: <only include this line when the user gave specific review instructions>
-```
-
-Default to `branch changes`. Use `uncommitted changes` when the user asked for uncommitted, local, dirty, or not-yet-committed changes.
-
-If a launched subagent fails before findings, retry once. Stop after that retry. Record the short error in the caller file.
-
-## Apply
-
-Do not fix findings unless the caller says to apply them. code-execute does not apply them in `# AC`.
-
-## Record
-
-Write the result into the caller's file before the mode shell. Do not print findings in chat.
-
-- code-execute: heading `# AC`
-- plan-execute: heading `# Bugbot`, before `# AZ`
+- `code-execute`: heading `# AC`
+- `plan-execute`: heading `# Bugbot`, before `# AZ`
 - any other caller: the heading this turn edits
 
-Record every finding and how to fix it. If there is no diff, write that. If there are no issues, write `Bugbot found no bugs`. If a launch is impossible, write that Bugbot ran in place or did not run, and why.
+Record every finding and how to fix it. If there are no issues, write `Bugbot found no bugs`. If a launch is impossible, write that Bugbot ran in place or did not run, and why.

@@ -12,6 +12,14 @@ def session_id():
     )
 
 
+def runtime():
+    if os.environ.get("CURSOR_CONVERSATION_ID") or os.environ.get("AGENT_TRANSCRIPTS"):
+        return "cursor"
+    if os.environ.get("OPENCODE_SESSION_ID"):
+        return "opencode"
+    return "unknown"
+
+
 def _text_of(content):
     if isinstance(content, str):
         return content
@@ -106,10 +114,83 @@ def session_counts(cid=None):
     return None, 0
 
 
+def _message_local_date(text):
+    m = re.search(
+        r"([A-Z][a-z]{2} \d{1,2}, \d{4}), \d{1,2}:\d{2} [AP]M \(UTC[+-]\d+\)",
+        text,
+    )
+    if not m:
+        return None
+    try:
+        dt = datetime.strptime(m.group(1), "%b %d, %Y")
+    except ValueError:
+        return None
+    return dt.strftime("%Y-%m-%d")
+
+
+def _cursor_first_local_date(cid, trans):
+    p = Path(trans) / cid / f"{cid}.jsonl" if cid and trans else None
+    if p and p.is_file():
+        for line in p.read_text(errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except Exception:
+                continue
+            if obj.get("role") != "user":
+                continue
+            msg = obj.get("message") if isinstance(obj.get("message"), dict) else {}
+            d = _message_local_date(_text_of(msg.get("content")))
+            if d:
+                return d
+    return None
+
+
+def _opencode_first_local_date(cid):
+    if not cid:
+        return None
+    db = _opencode_db_path()
+    if not db.is_file():
+        return None
+    try:
+        uri = f"{db.resolve().as_uri()}?mode=ro"
+        conn = sqlite3.connect(uri, uri=True, timeout=1.0)
+        try:
+            row = conn.execute(
+                "SELECT time_created FROM session_message "
+                "WHERE session_id = ? AND type = 'user' ORDER BY seq ASC LIMIT 1",
+                (cid,),
+            ).fetchone()
+        finally:
+            conn.close()
+    except Exception:
+        return None
+    if row and isinstance(row[0], (int, float)):
+        return datetime.fromtimestamp(row[0] / 1000).astimezone().strftime("%Y-%m-%d")
+    return None
+
+
+def first_local_date(cid=None):
+    cid = session_id() if cid is None else cid
+    rt = runtime()
+    d = None
+    if cid and rt == "cursor":
+        d = _cursor_first_local_date(cid, os.environ.get("AGENT_TRANSCRIPTS") or "")
+    elif cid and rt == "opencode":
+        d = _opencode_first_local_date(cid)
+    return d or datetime.now().astimezone().strftime("%Y-%m-%d")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "id":
         print(session_id())
+    elif cmd == "runtime":
+        print(runtime())
+    elif cmd == "date":
+        print(first_local_date())
     elif cmd == "counts":
         ms, count = session_counts()
         print(f"{ms if ms is not None else 'none'} {count}")
