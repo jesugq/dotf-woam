@@ -1,0 +1,15 @@
+session_name: vimf
+start_directory: ~/.config/vimf-woam/
+windows:
+  - window_name: vimf-lg
+    panes:
+      - lazygit
+  - window_name: vimf-nv
+    panes:
+      - nvim
+  - window_name: vimf-ai
+    panes:
+      - ai
+  - window_name: area-yz
+    panes:
+      - cd ${AREAS_APP} && yz

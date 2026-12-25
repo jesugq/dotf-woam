@@ -1,0 +1,15 @@
+session_name: dotf
+start_directory: ~/.config/dotf-woam/
+windows:
+  - window_name: dotf-lg
+    panes:
+      - lazygit
+  - window_name: dotf-nv
+    panes:
+      - nvim
+  - window_name: dotf-ai
+    panes:
+      - ai
+  - window_name: area-yz
+    panes:
+      - cd ${AREAS_APP} && yz
