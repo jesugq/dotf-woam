@@ -7,9 +7,6 @@ windows:
   - window_name: aisk-nv
     panes:
       - nvim
-  - window_name: aisk-ai
+  - window_name: aisk-hr
     panes:
-      - ai
-  - window_name: area-yz
-    panes:
-      - cd ${AREAS_APP} && yz
+      - hr ~/.config/aisk-woam/

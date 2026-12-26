@@ -7,9 +7,6 @@ windows:
   - window_name: vimf-nv
     panes:
       - nvim
-  - window_name: vimf-ai
+  - window_name: vimf-hr
     panes:
-      - ai
-  - window_name: area-yz
-    panes:
-      - cd ${AREAS_APP} && yz
+      - hr ~/.config/vimf-woam/
