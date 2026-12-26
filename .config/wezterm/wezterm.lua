@@ -75,10 +75,22 @@ if is_macos then
 end
 
 -- globe support
-add_keybindings(keys, {
-  { key = 'c', mods = 'CTRL|SHIFT', action = wezterm.action.CopyTo 'Clipboard' },
-  { key = 'v', mods = 'CTRL|SHIFT', action = wezterm.action.PasteFrom 'Clipboard' },
-})
+if is_linux then
+  add_keybindings(keys, {
+    { key = 'c', mods = 'CTRL|SHIFT', action = wezterm.action.CopyTo 'Clipboard' },
+    { key = 'v', mods = 'CTRL|SHIFT', action = wezterm.action.PasteFrom 'Clipboard' },
+    { key = 'c', mods = 'SUPER|SHIFT', action = wezterm.action.DisableDefaultAssignment },
+    { key = 'v', mods = 'SUPER|SHIFT', action = wezterm.action.DisableDefaultAssignment },
+  })
+end
+if is_macos then
+  add_keybindings(keys, {
+    { key = 'c', mods = 'SUPER|SHIFT', action = wezterm.action.CopyTo 'Clipboard' },
+    { key = 'v', mods = 'SUPER|SHIFT', action = wezterm.action.PasteFrom 'Clipboard' },
+    { key = 'c', mods = 'CTRL|SHIFT', action = wezterm.action.DisableDefaultAssignment },
+    { key = 'v', mods = 'CTRL|SHIFT', action = wezterm.action.DisableDefaultAssignment },
+  })
+end
 
 -- wezterm support
 add_keybindings(keys, {

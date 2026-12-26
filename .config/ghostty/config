@@ -46,6 +46,11 @@ keybind = super+enter=csi:13;9u
 # macos<>linux end
 
 # globe support
-keybind = ctrl+shift+c=copy_to_clipboard
-keybind = ctrl+shift+v=paste_from_clipboard
+# macos<>linux macos
+keybind = super+shift+c=copy_to_clipboard
+keybind = super+shift+v=paste_from_clipboard
+# macos<>linux linux
+# keybind = ctrl+shift+c=copy_to_clipboard
+# keybind = ctrl+shift+v=paste_from_clipboard
+# macos<>linux end
 
