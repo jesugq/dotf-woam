@@ -1,0 +1,12 @@
+session_name: aisk
+start_directory: ~/.config/skif-woam/
+windows:
+  - window_name: skif-lg
+    panes:
+      - lazygit
+  - window_name: skif-nv
+    panes:
+      - nvim
+  - window_name: skif-hr
+    panes:
+      - hr ~/.config/skif-woam/
