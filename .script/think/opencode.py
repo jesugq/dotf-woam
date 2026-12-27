@@ -2,8 +2,7 @@
 
 # OpenCode TUI: footer activity indicator. The blocks comet comes from
 # @opentui's spinner generator (width 8, bidirectional hold, 40ms/frame).
-# Recolored blue to keep it distinct from the magenta Kilo spinner.
-PROVIDER = "Open"
+PROVIDER = "OpenCode"
 FRAME_MS = 0.04
 INTERVAL = 0.04
 THINKING_LENGTH = 8
