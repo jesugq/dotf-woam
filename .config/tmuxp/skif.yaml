@@ -9,4 +9,4 @@ windows:
       - nvim
   - window_name: skif-hr
     panes:
-      - hr ~/.config/skif-woam/
+      - hr set ~/.config/skif-woam/

@@ -9,4 +9,4 @@ windows:
       - nvim
   - window_name: vimf-hr
     panes:
-      - hr ~/.config/vimf-woam/
+      - hr set ~/.config/vimf-woam/

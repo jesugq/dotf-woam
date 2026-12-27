@@ -9,4 +9,4 @@ windows:
       - nvim
   - window_name: dotf-hr
     panes:
-      - hr ~/.config/dotf-woam/
+      - hr set ~/.config/dotf-woam/
