@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 
-"""Configure a Herdr workspace and tmux window title before attaching."""
+"""Configure a Herdr workspace before attaching."""
 
 import fcntl
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -25,18 +24,6 @@ def run_herdr(*args):
         return json.loads(p.stdout)
     except json.JSONDecodeError:
         return None
-
-
-def rename_tmux_window(label):
-    if not os.environ.get("TMUX"):
-        return
-    short = re.sub(r"[^a-zA-Z0-9]", "", label)[:4].lower() or label[:4].lower()
-    win_name = f"{short}-hr"
-    tmux_cmd = ["tmux", "rename-window"]
-    if os.environ.get("TMUX_PANE"):
-        tmux_cmd.extend(["-t", os.environ["TMUX_PANE"]])
-    tmux_cmd.append(win_name)
-    subprocess.run(tmux_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def ensure_server(cwd):
@@ -98,8 +85,6 @@ def main(argv):
     cwd_real = os.path.realpath(cwd)
     label = label_arg or os.path.basename(cwd.rstrip(os.sep)) or cwd
     areas = os.path.abspath(os.path.expanduser(areas_arg)) if areas_arg else ""
-
-    rename_tmux_window(label)
 
     lock_path = os.path.join(tempfile.gettempdir(), f"herdr-hr-{os.getuid()}.lock")
     with open(lock_path, "w") as lock_file:
