@@ -1,4 +1,4 @@
-session_name: aisk
+session_name: skif
 start_directory: ~/.config/skif-woam/
 windows:
   - window_name: skif-lg
