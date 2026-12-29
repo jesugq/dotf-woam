@@ -4,13 +4,6 @@ BACKEND_APP=simplepractice
 FRONTEND_APP=simplepractice-frontend
 SSO_APP=sp-sso-account
 
-function macos() {
-  hidutil property --set '{"UserKeyMapping":[
-    {"HIDKeyboardModifierMappingSrc":0x7000000E6,"HIDKeyboardModifierMappingDst":0x7000000E4},
-    {"HIDKeyboardModifierMappingSrc":0x7000000E4,"HIDKeyboardModifierMappingDst":0x7000000E6}
-  ]}'
-}
-
 function spbrspec() {
   if [ $1 = true ]; then
     shift
