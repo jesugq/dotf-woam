@@ -9,4 +9,7 @@ windows:
       - nvim
   - window_name: dotf-hr
     panes:
-      - hr set ~/.config/dotf-woam/
+      - hr set
+  - window_name: area-nv
+    panes:
+      - cd ${AREAS_APP} && nvim

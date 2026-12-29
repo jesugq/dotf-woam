@@ -9,4 +9,7 @@ windows:
       - nvim
   - window_name: skif-hr
     panes:
-      - hr set ~/.config/skif-woam/
+      - hr set
+  - window_name: area-nv
+    panes:
+      - cd ${AREAS_APP} && nvim

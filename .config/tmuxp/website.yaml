@@ -1,0 +1,15 @@
+session_name: website
+start_directory: /home/jesugq/Development/website-woam
+windows:
+  - window_name: website-lg
+    panes:
+      - lazygit
+  - window_name: website-nv
+    panes:
+      - nvim
+  - window_name: website-hr
+    panes:
+      - hr set
+  - window_name: area-nv
+    panes:
+      - cd ${AREAS_APP} && nvim
