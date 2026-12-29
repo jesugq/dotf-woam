@@ -50,7 +50,7 @@ def ensure_server(cwd):
 def adopt_initial_workspace(ws_data, cwd_real, label):
     workspaces = ws_data.get("result", {}).get("workspaces", [])
     if len(workspaces) != 1:
-        return None, None
+        return None
 
     w0 = workspaces[0]
     w0_id = w0.get("workspace_id")
@@ -66,25 +66,23 @@ def adopt_initial_workspace(ws_data, cwd_real, label):
     ):
         if w0.get("label") != label:
             run_herdr("workspace", "rename", w0_id, label)
-        return w0_id, tabs[0].get("tab_id")
+        return w0_id
 
-    return None, None
+    return None
 
 
 def main(argv):
     if len(argv) < 2 or argv[1] not in ("new", "set"):
-        print("Usage: hr.py <new|set> [cwd] [label] [areas]", file=sys.stderr)
+        print("Usage: hr.py <new|set> [cwd] [label]", file=sys.stderr)
         return 1
 
     mode = argv[1]
     cwd_arg = argv[2] if len(argv) > 2 and argv[2] else os.getcwd()
     label_arg = argv[3] if len(argv) > 3 else ""
-    areas_arg = argv[4] if len(argv) > 4 else ""
 
     cwd = os.path.abspath(os.path.expanduser(cwd_arg))
     cwd_real = os.path.realpath(cwd)
     label = label_arg or os.path.basename(cwd.rstrip(os.sep)) or cwd
-    areas = os.path.abspath(os.path.expanduser(areas_arg)) if areas_arg else ""
 
     lock_path = os.path.join(tempfile.gettempdir(), f"herdr-hr-{os.getuid()}.lock")
     with open(lock_path, "w") as lock_file:
@@ -96,10 +94,9 @@ def main(argv):
 
         workspaces = ws_data.get("result", {}).get("workspaces", [])
         wid = None
-        ai_tab_id = None
 
         if started_server:
-            wid, ai_tab_id = adopt_initial_workspace(ws_data, cwd_real, label)
+            wid = adopt_initial_workspace(ws_data, cwd_real, label)
 
         old_ids = []
         if mode == "set":
@@ -115,15 +112,6 @@ def main(argv):
                 return 0
             res = created.get("result", {})
             wid = res.get("workspace", {}).get("workspace_id")
-            ai_tab_id = res.get("tab", {}).get("tab_id")
-
-        if ai_tab_id:
-            run_herdr("tab", "rename", ai_tab_id, "ai")
-
-        if wid and areas:
-            run_herdr(
-                "tab", "create", "--workspace", wid, "--cwd", areas, "--label", "yz", "--no-focus"
-            )
 
         if old_ids:
             for old_id in old_ids:
