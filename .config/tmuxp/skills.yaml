@@ -1,13 +1,13 @@
-session_name: skif
-start_directory: ~/.config/skif-woam/
+session_name: skills
+start_directory: ~/.config/skills-woam/
 windows:
-  - window_name: skif-lg
+  - window_name: skills-lg
     panes:
       - lazygit
-  - window_name: skif-nv
+  - window_name: skills-nv
     panes:
       - nvim
-  - window_name: skif-hr
+  - window_name: skills-hr
     panes:
       - hr set
   - window_name: area-nv
